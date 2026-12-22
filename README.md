@@ -20,6 +20,7 @@ Automatically checks the current Roblox game (`PlaceId` / `GameId`):
 | **Build an Army!** | Online | Daily Key | `games/build-an-army/loader.lua` |
 | **Throw An Egg Into Space** | Online | Daily Key | `games/throw-an-egg-into-space/loader.lua` |
 | **THE BLEAK** | Online | Key-Free | `games/the-bleak/loader.lua` |
+| **Reverse Tower Defense** | Online | Key-Free | `games/reverse-tower-defense/loader.lua` |
 
 ## Per-Game Loadstrings
 
@@ -36,6 +37,11 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhu
 ### THE BLEAK
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/the-bleak/loader.lua"))()
+```
+
+### Reverse Tower Defense
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/reverse-tower-defense/loader.lua"))()
 ```
 
 ## Key System

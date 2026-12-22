@@ -34,6 +34,18 @@
       "gameIds": [],
       "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/the-bleak/loader.lua",
       "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/the-bleak/payload.enc.lua"
+    },
+    "reverse-tower-defense": {
+      "title": "Reverse Tower Defense",
+      "status": "Online",
+      "keyFree": true,
+      "placeIds": [
+        97517793711454,
+        132640703042718
+      ],
+      "gameIds": [],
+      "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/reverse-tower-defense/loader.lua",
+      "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/reverse-tower-defense/payload.enc.lua"
     }
   }
 }
