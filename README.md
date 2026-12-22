@@ -9,6 +9,7 @@ Copy and execute the loadstring for your game in a Roblox executor.
 |---|---|---|---|
 | **Build an Army!** | Online | Daily Key | `games/build-an-army/loader.lua` |
 | **Throw An Egg Into Space** | Online | Daily Key | `games/throw-an-egg-into-space/loader.lua` |
+| **THE BLEAK** | Online | Key-Free | `games/the-bleak/loader.lua` |
 
 ## Loadstrings
 
@@ -20,6 +21,11 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhu
 ### Throw An Egg Into Space
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/throw-an-egg-into-space/loader.lua"))()
+```
+
+### THE BLEAK
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/the-bleak/loader.lua"))()
 ```
 
 ## Key System
