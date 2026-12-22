@@ -8,8 +8,12 @@
       "title": "Build an Army!",
       "status": "Online",
       "keyFree": false,
-      "placeIds": [],
-      "gameIds": [],
+      "placeIds": [
+        85665362410523
+      ],
+      "gameIds": [
+        10777341527
+      ],
       "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/loader.lua",
       "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/payload.enc.lua"
     },
