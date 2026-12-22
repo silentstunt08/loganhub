@@ -12,18 +12,18 @@ local CONFIG = {
     --   "github_json" : Verify via salted SHA-256 hashes in daily.json (free GitHub setup)
     --   "platoboost"  : Platoboost API
     --   "panda"       : Panda Development API
-    Mode         = "github_json",
+    Mode         = "worker",
 
     -- Link provider ("lootlabs" | "linkvertise" | "workink" | "platoboost" | "panda" | "custom")
     LinkProvider = "lootlabs",
     -- Set your link URL here OR configure GitHub Actions variable GET_KEY_URL (auto-read from daily.json)
-    GetKeyURL    = "https://loot-link.com/s?YOUR_LOOTLABS_ID",
+    GetKeyURL    = "https://loganhub-key-worker.triet-hoc-arena.workers.dev/start",
 
     -- Public game asset URLs
     GameRawURL   = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army",
     ManifestURL  = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/daily.json",
     PayloadURL   = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/payload.enc.lua",
-    WorkerURL    = "",
+    WorkerURL    = "https://loganhub-key-worker.triet-hoc-arena.workers.dev",
     ServiceID    = "", -- Required only for Platoboost or Panda Development
 
     SavePath     = "LoganHub/key.txt",
