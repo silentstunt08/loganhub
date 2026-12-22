@@ -8,12 +8,18 @@ Copy and execute the loadstring for your game in a Roblox executor.
 | Game | Status | Key System | Loadstring |
 |---|---|---|---|
 | **Build an Army!** | Online | Daily Key | `games/build-an-army/loader.lua` |
+| **Throw An Egg Into Space** | Online | Daily Key | `games/throw-an-egg-into-space/loader.lua` |
 
 ## Loadstrings
 
 ### Build an Army!
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/loader.lua"))()
+```
+
+### Throw An Egg Into Space
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/throw-an-egg-into-space/loader.lua"))()
 ```
 
 ## Key System
