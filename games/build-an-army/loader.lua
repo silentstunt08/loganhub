@@ -6,7 +6,7 @@
 
 local CONFIG = {
     Title        = "LoganHub | Build an Army!",
-    Subtitle     = "Complete the Lootlabs checkpoint to get a free daily key, or enter a Staff Key.",
+    Subtitle     = "Complete the Lootlabs checkpoint to get your daily key.",
     -- Auth modes:
     --   "worker"      : Cloudflare Worker (strongest — payload served only after verification)
     --   "github_json" : Verify via salted SHA-256 hashes in daily.json (free GitHub setup)
@@ -39,7 +39,7 @@ end
 local FluentHubUI = loadstring(fetch(CONFIG.GameRawURL .. "/ui.lua"))()
 local KeySystem   = loadstring(fetch(CONFIG.GameRawURL .. "/keysystem.lua"))()
 
--- 2) Run Key Gate (Daily Key or Staff Key)
+-- 2) Run Key Gate
 CONFIG.ShowKeyGate = FluentHubUI.ShowKeyGate
 local ok, role, verifiedKey = KeySystem.Authenticate(CONFIG)
 if not ok then

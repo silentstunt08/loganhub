@@ -120,7 +120,7 @@ lootlabs = { Name = "LootLabs", Note = "Most popular for Roblox hubs, strong pay
 linkvertise = { Name = "Linkvertise", Note = "High RPM, widely known, stricter adblock rules" },
 workink = { Name = "Work.ink", Note = "Fast, clean UX, anti-bypass token verification" },
 platoboost = { Name = "Platoboost", Note = "All-in-one key system with multi-provider routing" },
-panda = { Name = "Panda Development", Note = "All-in-one with checkpoints and staff key support" },
+panda = { Name = "Panda Development", Note = "All-in-one checkpoint verification" },
 custom = { Name = "Custom Link Shortener", Note = "Boost.ink, Link4m, YeuMoney, Shorte.st, etc." },
 }
 local function verifyViaWorker(cfg, key, hwid)
@@ -268,7 +268,7 @@ end
 local provider = tostring(cfg.LinkProvider or "lootlabs"):lower()
 local providerInfo = KeySystem.Providers[provider]
 local providerName = providerInfo and providerInfo.Name or "Link"
-local defaultSubtitle = ("Complete the %s checkpoint to get a free daily key, or enter a Staff Key."):format(providerName)
+local defaultSubtitle = ("Complete the %s checkpoint to get your daily key."):format(providerName)
 local verifiedMeta = nil
 local ok, role, key = showFn({
 Title = cfg.Title or "LoganHub",
@@ -278,7 +278,7 @@ InitialKey = savedKey or "",
 AutoVerifyInitial = false,
 GetKeyURL = resolveGetKeyURL,
 AccentColor = cfg.AccentColor,
-Footer = cfg.Footer or ("Provider: " .. providerName .. "  •  Resets 00:00 GMT+7  •  Staff keys bypass link"),
+Footer = cfg.Footer or ("Provider: " .. providerName .. "  •  Resets 00:00 GMT+7"),
 OnVerify = function(inputKey)
 local vOk, vRole, vMsg, vMeta = KeySystem.Verify(cfg, inputKey)
 if vOk then
