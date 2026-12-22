@@ -277,6 +277,7 @@ Placeholder = cfg.Placeholder or "LOGAN-XXXX-XXXX-XXXX",
 InitialKey = savedKey or "",
 AutoVerifyInitial = false,
 GetKeyURL = resolveGetKeyURL,
+DiscordURL = cfg.DiscordURL,
 AccentColor = cfg.AccentColor,
 Footer = cfg.Footer or ("Provider: " .. providerName .. "  •  Resets 00:00 GMT+7"),
 OnVerify = function(inputKey)

@@ -18,7 +18,7 @@ local CONFIG = {
     -- Link provider ("lootlabs" | "linkvertise" | "workink" | "platoboost" | "panda" | "custom")
     LinkProvider = "lootlabs",
     -- Set your link URL here OR configure GitHub Actions variable GET_KEY_URL (auto-read from daily.json)
-    GetKeyURL    = "https://loganhub-key-worker.loganvu08.workers.dev/start",
+    GetKeyURL    = "https://loganhub-key-worker.loganvu08.workers.dev/start?game=build-an-army",
 
     -- Public shared & game asset URLs
     SharedRawURL = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/shared",

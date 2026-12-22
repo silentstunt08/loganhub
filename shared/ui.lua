@@ -31,6 +31,7 @@ Color3.fromRGB(36, 198, 128),
 Color3.fromRGB(245, 168, 42),
 Color3.fromRGB(244, 76, 114),
 }
+FluentHubUI.DiscordURL     = "https://discord.gg/ZkBfTx6z9"
 local function getGuiParent()
 local ok, p = pcall(function()
 return (gethui and gethui()) or game:GetService("CoreGui")
@@ -76,6 +77,60 @@ elseif toclipboard then
 return pcall(toclipboard, tostring(str))
 end
 return false
+end
+local function resolveDiscordUrl(opts)
+if opts and opts.DiscordURL == false then return "" end
+local raw = (opts and opts.DiscordURL ~= nil) and opts.DiscordURL or FluentHubUI.DiscordURL
+return tostring(raw or ""):gsub("^%s+", ""):gsub("%s+$", "")
+end
+local function makeDiscordBtn(parent, pos, conns, url, onCopy)
+if not url or url == "" then return nil end
+local blurple = Color3.fromRGB(88, 101, 242)
+local success = FluentHubUI.Tokens.Success
+local btn = make("TextButton", {
+Name = "DiscordBtn",
+Size = UDim2.fromOffset(70, 24),
+Position = pos,
+BackgroundColor3 = blurple,
+BackgroundTransparency = 0.2,
+Text = "Discord",
+TextColor3 = Color3.new(1, 1, 1),
+Font = Enum.Font.GothamBold,
+TextSize = 11,
+AutoButtonColor = false,
+BorderSizePixel = 0,
+ZIndex = 6,
+}, parent)
+addCorner(btn, 6)
+addStroke(btn, Color3.fromRGB(255, 255, 255), 0.78, 1)
+local resetToken = 0
+table.insert(conns, btn.MouseEnter:Connect(function()
+if btn.Text == "Discord" then
+tween(btn, 0.12, { BackgroundTransparency = 0.04 })
+end
+end))
+table.insert(conns, btn.MouseLeave:Connect(function()
+if btn.Text == "Discord" then
+tween(btn, 0.12, { BackgroundTransparency = 0.2 })
+end
+end))
+table.insert(conns, btn.Activated:Connect(function()
+local copied = copyText(url)
+resetToken = resetToken + 1
+local tok = resetToken
+btn.Text = copied and "Copied!" or "Link"
+tween(btn, 0.12, { BackgroundColor3 = copied and success or blurple, BackgroundTransparency = 0.08 })
+if type(onCopy) == "function" then
+pcall(onCopy, copied, url)
+end
+task.delay(1.6, function()
+if tok == resetToken and btn.Parent then
+btn.Text = "Discord"
+tween(btn, 0.16, { BackgroundColor3 = blurple, BackgroundTransparency = 0.2 })
+end
+end)
+end))
+return btn
 end
 local function ensureFolder(path)
 if not (isfolder and makefolder) then return end
@@ -350,8 +405,9 @@ TextXAlignment = Enum.TextXAlignment.Left,
 TextTruncate = Enum.TextTruncate.AtEnd,
 ZIndex = 6,
 }, header)
+local discordUrl = resolveDiscordUrl(opts)
 local subHeaderLbl = make("TextLabel", {
-Size = UDim2.new(1, -400, 1, 0),
+Size = UDim2.new(1, discordUrl ~= "" and -482 or -400, 1, 0),
 Position = UDim2.fromOffset(276, 0),
 BackgroundTransparency = 1,
 Text = tostring(opts.StatusText or ""),
@@ -363,6 +419,14 @@ TextTruncate = Enum.TextTruncate.AtEnd,
 ZIndex = 6,
 }, header)
 self._subHeaderLbl = subHeaderLbl
+makeDiscordBtn(header, UDim2.new(1, -200, 0.5, -12), self._conns, discordUrl, function(copied, url)
+self:Notify({
+Title = copied and "Discord Copied" or "Discord Link",
+Content = copied and url or ("Link: " .. url),
+Type = copied and "success" or "info",
+Duration = 3,
+})
+end)
 local function makeIconBtn(xOff, kind)
 local btn = make("TextButton", {
 Size = UDim2.fromOffset(38, 30),
@@ -1669,8 +1733,9 @@ BackgroundColor3 = accent,
 BorderSizePixel = 0,
 ZIndex = 5,
 }, header)
+local discordUrl = resolveDiscordUrl(opts)
 make("TextLabel", {
-Size = UDim2.new(1, -76, 1, 0),
+Size = UDim2.new(1, discordUrl ~= "" and -150 or -76, 1, 0),
 Position = UDim2.fromOffset(30, 0),
 BackgroundTransparency = 1,
 RichText = true,
@@ -1679,6 +1744,7 @@ TextColor3 = T.TextStrong,
 Font = Enum.Font.GothamBold,
 TextSize = 14,
 TextXAlignment = Enum.TextXAlignment.Left,
+TextTruncate = Enum.TextTruncate.AtEnd,
 ZIndex = 5,
 }, header)
 local closeBtn = make("TextButton", {
@@ -1691,6 +1757,12 @@ Font = Enum.Font.GothamBold,
 TextSize = 12,
 ZIndex = 6,
 }, header)
+local setStatusRef
+makeDiscordBtn(header, UDim2.new(1, -114, 0.5, -12), conns, discordUrl, function(copied, url)
+if setStatusRef then
+setStatusRef(copied and ("Copied Discord: " .. url) or ("Discord: " .. url), copied and T.Success or T.Info)
+end
+end)
 make("Frame", {
 Size = UDim2.new(1, -36, 0, 1),
 Position = UDim2.fromOffset(18, 46),
@@ -1789,6 +1861,7 @@ if col then
 tween(boxStroke, 0.16, { Color = col, Transparency = 0.35 })
 end
 end
+setStatusRef = setStatus
 local function cleanup()
 for _, c in ipairs(conns) do pcall(function() c:Disconnect() end) end
 pcall(gui.Destroy, gui)

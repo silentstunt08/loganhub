@@ -31,6 +31,7 @@ Color3.fromRGB(36, 198, 128),
 Color3.fromRGB(245, 168, 42),
 Color3.fromRGB(244, 76, 114),
 }
+FluentHubUI.DiscordURL     = "https://discord.gg/ZkBfTx6z9"
 local function getGuiParent()
 local ok, p = pcall(function()
 return (gethui and gethui()) or game:GetService("CoreGui")
@@ -76,6 +77,60 @@ elseif toclipboard then
 return pcall(toclipboard, tostring(str))
 end
 return false
+end
+local function resolveDiscordUrl(opts)
+if opts and opts.DiscordURL == false then return "" end
+local raw = (opts and opts.DiscordURL ~= nil) and opts.DiscordURL or FluentHubUI.DiscordURL
+return tostring(raw or ""):gsub("^%s+", ""):gsub("%s+$", "")
+end
+local function makeDiscordBtn(parent, pos, conns, url, onCopy)
+if not url or url == "" then return nil end
+local blurple = Color3.fromRGB(88, 101, 242)
+local success = FluentHubUI.Tokens.Success
+local btn = make("TextButton", {
+Name = "DiscordBtn",
+Size = UDim2.fromOffset(70, 24),
+Position = pos,
+BackgroundColor3 = blurple,
+BackgroundTransparency = 0.2,
+Text = "Discord",
+TextColor3 = Color3.new(1, 1, 1),
+Font = Enum.Font.GothamBold,
+TextSize = 11,
+AutoButtonColor = false,
+BorderSizePixel = 0,
+ZIndex = 6,
+}, parent)
+addCorner(btn, 6)
+addStroke(btn, Color3.fromRGB(255, 255, 255), 0.78, 1)
+local resetToken = 0
+table.insert(conns, btn.MouseEnter:Connect(function()
+if btn.Text == "Discord" then
+tween(btn, 0.12, { BackgroundTransparency = 0.04 })
+end
+end))
+table.insert(conns, btn.MouseLeave:Connect(function()
+if btn.Text == "Discord" then
+tween(btn, 0.12, { BackgroundTransparency = 0.2 })
+end
+end))
+table.insert(conns, btn.Activated:Connect(function()
+local copied = copyText(url)
+resetToken = resetToken + 1
+local tok = resetToken
+btn.Text = copied and "Copied!" or "Link"
+tween(btn, 0.12, { BackgroundColor3 = copied and success or blurple, BackgroundTransparency = 0.08 })
+if type(onCopy) == "function" then
+pcall(onCopy, copied, url)
+end
+task.delay(1.6, function()
+if tok == resetToken and btn.Parent then
+btn.Text = "Discord"
+tween(btn, 0.16, { BackgroundColor3 = blurple, BackgroundTransparency = 0.2 })
+end
+end)
+end))
+return btn
 end
 local function ensureFolder(path)
 if not (isfolder and makefolder) then return end
@@ -233,6 +288,18 @@ _opacityIdx = tonumber(opts.OpacityIdx) or 2,
 _keybind = keyCodeFromName(opts.Keybind or "RightControl"),
 _configPath = opts.ConfigPath or (tostring(opts.Name or "FluentHub"):gsub("%W+", "") .. "/config.json"),
 _onDestroy = opts.OnDestroy,
+_autoSave = (opts.AutoSave ~= false),
+_autoSaveDelay = math.max(0.25, tonumber(opts.AutoSaveDelay) or 1.0),
+_autoSavePoll = math.max(0.1, tonumber(opts.AutoSavePoll) or 0.25),
+_autoSaveDirty = false,
+_autoSaveDirtyAt = 0,
+_autoSaveCount = 0,
+_autoSaveStatus = writefile and "Watching for changes" or "Unavailable (no writefile)",
+_autoSaveSnapshot = nil,
+_autoSavePendingSnap = nil,
+_autoSaveInfo = nil,
+_autoSaveStarted = false,
+_autoSaveLeaveHooked = false,
 Flags = {},
 }, FluentHubUI)
 local function getAccent()
@@ -338,8 +405,9 @@ TextXAlignment = Enum.TextXAlignment.Left,
 TextTruncate = Enum.TextTruncate.AtEnd,
 ZIndex = 6,
 }, header)
+local discordUrl = resolveDiscordUrl(opts)
 local subHeaderLbl = make("TextLabel", {
-Size = UDim2.new(1, -400, 1, 0),
+Size = UDim2.new(1, discordUrl ~= "" and -482 or -400, 1, 0),
 Position = UDim2.fromOffset(276, 0),
 BackgroundTransparency = 1,
 Text = tostring(opts.StatusText or ""),
@@ -351,6 +419,14 @@ TextTruncate = Enum.TextTruncate.AtEnd,
 ZIndex = 6,
 }, header)
 self._subHeaderLbl = subHeaderLbl
+makeDiscordBtn(header, UDim2.new(1, -200, 0.5, -12), self._conns, discordUrl, function(copied, url)
+self:Notify({
+Title = copied and "Discord Copied" or "Discord Link",
+Content = copied and url or ("Link: " .. url),
+Type = copied and "success" or "info",
+Duration = 3,
+})
+end)
 local function makeIconBtn(xOff, kind)
 local btn = make("TextButton", {
 Size = UDim2.fromOffset(38, 30),
@@ -513,6 +589,14 @@ if not gpe and inp.KeyCode == self._keybind then
 self:SetVisible(self._uiHidden)
 end
 end))
+if self._autoSave then
+self:_hookAutoSaveLeave()
+task.defer(function()
+if not self._destroyed and self._autoSave then
+self:StartAutoSave()
+end
+end)
+end
 return self
 end
 function FluentHubUI:_applyTheme()
@@ -555,16 +639,91 @@ end
 function FluentHubUI:Notify(opts)
 return self._notify(opts)
 end
-function FluentHubUI:SaveConfig()
-if not (writefile and self._configPath) then return false, "writefile unavailable" end
+local function serializeConfigValue(v, seen)
+local t = type(v)
+if t == "table" then
+seen = seen or {}
+if seen[v] then return "<cycle>" end
+seen[v] = true
+local keys = {}
+for k in pairs(v) do table.insert(keys, tostring(k)) end
+table.sort(keys)
+local parts = {}
+for _, k in ipairs(keys) do
+local raw = v[k]
+if raw == nil then raw = v[tonumber(k)] end
+table.insert(parts, k .. "=" .. serializeConfigValue(raw, seen))
+end
+seen[v] = nil
+return "{" .. table.concat(parts, ",") .. "}"
+end
+return t .. ":" .. tostring(v)
+end
+function FluentHubUI:_configSnapshot()
+return tostring(self._accentIdx)
+.. "|" .. tostring(self._opacityIdx)
+.. "|" .. tostring(self._autoSave)
+.. "|" .. serializeConfigValue(self.Flags)
+end
+function FluentHubUI:_updateAutoSaveInfo()
+local card = self._autoSaveInfo
+if not (card and card.SetText) then return end
+local stateTxt = self._autoSave and "ON" or "OFF"
+if not writefile then
+stateTxt = "UNAVAILABLE (no writefile)"
+elseif self._autoSave and self._autoSaveDirty then
+stateTxt = "ON (Pending...)"
+end
+card.SetText(string.format(
+"Auto-Save : %s\nStatus    : %s\nFile      : %s\nSaves     : %d",
+stateTxt,
+tostring(self._autoSaveStatus or "Ready"),
+tostring(self._configPath or "FluentHub/config.json"),
+tonumber(self._autoSaveCount) or 0
+))
+end
+function FluentHubUI:_hookAutoSaveLeave()
+if self._autoSaveLeaveHooked then return end
+self._autoSaveLeaveHooked = true
+local lp = Players.LocalPlayer
+if lp and Players.PlayerRemoving then
+table.insert(self._conns, Players.PlayerRemoving:Connect(function(plr)
+if plr == lp then
+pcall(function() self:FlushAutoSave("leave") end)
+end
+end))
+end
+end
+function FluentHubUI:SaveConfig(reason)
+if not (writefile and self._configPath) then
+self._autoSaveStatus = "Unavailable (no writefile)"
+self:_updateAutoSaveInfo()
+return false, "writefile unavailable"
+end
 ensureFolder(self._configPath)
 local payload = {
-_meta = { accentIdx = self._accentIdx, opacityIdx = self._opacityIdx },
+_meta = {
+accentIdx = self._accentIdx,
+opacityIdx = self._opacityIdx,
+autoSave = self._autoSave,
+},
 flags = self.Flags,
 }
 local ok, err = pcall(function()
 writefile(self._configPath, HttpService:JSONEncode(payload))
 end)
+if ok then
+local snap = self:_configSnapshot()
+self._autoSaveSnapshot = snap
+self._autoSavePendingSnap = snap
+self._autoSaveDirty = false
+self._autoSaveDirtyAt = 0
+self._autoSaveCount = (self._autoSaveCount or 0) + 1
+self._autoSaveStatus = string.format("Saved (%s) at %s", tostring(reason or "manual"), os.date("%H:%M:%S"))
+else
+self._autoSaveStatus = "Failed: " .. tostring(err or "unknown")
+end
+self:_updateAutoSaveInfo()
 return ok, err
 end
 function FluentHubUI:LoadConfig()
@@ -578,6 +737,7 @@ if not (okDec and type(data) == "table") then return false end
 if type(data._meta) == "table" then
 if tonumber(data._meta.accentIdx) then self._accentIdx = data._meta.accentIdx end
 if tonumber(data._meta.opacityIdx) then self._opacityIdx = data._meta.opacityIdx end
+if type(data._meta.autoSave) == "boolean" then self._autoSave = data._meta.autoSave end
 self:_applyTheme()
 end
 if type(data.flags) == "table" then
@@ -585,7 +745,70 @@ for k, v in pairs(data.flags) do
 self.Flags[k] = v
 end
 end
+local snap = self:_configSnapshot()
+self._autoSaveSnapshot = snap
+self._autoSavePendingSnap = snap
+self._autoSaveDirty = false
+self._autoSaveDirtyAt = 0
+self:_updateAutoSaveInfo()
 return true
+end
+function FluentHubUI:FlushAutoSave(reason)
+if not (self._autoSave and writefile) then return false end
+local snap = self:_configSnapshot()
+if self._autoSaveDirty or (self._autoSaveSnapshot ~= nil and snap ~= self._autoSaveSnapshot) then
+return self:SaveConfig(reason or "auto")
+end
+return false
+end
+function FluentHubUI:SetAutoSave(enabled)
+self._autoSave = (enabled == true)
+if self._autoSave then
+self:_hookAutoSaveLeave()
+self:StartAutoSave()
+end
+self:SaveConfig(self._autoSave and "auto-save on" or "auto-save off")
+self:_updateAutoSaveInfo()
+end
+function FluentHubUI:StartAutoSave()
+if self._autoSaveStarted or self._destroyed then return end
+self._autoSaveStarted = true
+self:_hookAutoSaveLeave()
+task.spawn(function()
+task.wait(0.2)
+if self._destroyed then return end
+local base = self:_configSnapshot()
+self._autoSaveSnapshot = base
+self._autoSavePendingSnap = base
+self._autoSaveDirty = false
+self._autoSaveDirtyAt = 0
+self._autoSaveStatus = writefile and "Watching for changes" or "Unavailable (no writefile)"
+self:_updateAutoSaveInfo()
+while not self._destroyed do
+task.wait(self._autoSavePoll or 0.25)
+if self._destroyed then break end
+if self._autoSave and writefile then
+local now = os.clock()
+local snap = self:_configSnapshot()
+if snap ~= self._autoSavePendingSnap then
+self._autoSavePendingSnap = snap
+if snap ~= self._autoSaveSnapshot then
+self._autoSaveDirty = true
+self._autoSaveDirtyAt = now
+self._autoSaveStatus = "Pending changes..."
+self:_updateAutoSaveInfo()
+else
+self._autoSaveDirty = false
+self._autoSaveDirtyAt = 0
+self._autoSaveStatus = "Synced"
+self:_updateAutoSaveInfo()
+end
+elseif self._autoSaveDirty and (now - self._autoSaveDirtyAt) >= (self._autoSaveDelay or 1.0) then
+self:SaveConfig("auto")
+end
+end
+end
+end)
 end
 function FluentHubUI:SelectTab(tabId, instant)
 self._activeTab = tabId
@@ -616,6 +839,9 @@ end
 end
 function FluentHubUI:Destroy()
 if self._destroyed then return end
+if self._autoSave then
+pcall(function() self:FlushAutoSave("exit") end)
+end
 self._destroyed = true
 if type(self._onDestroy) == "function" then
 pcall(self._onDestroy)
@@ -1391,7 +1617,8 @@ return { Card = card, SetStep = function(idx) activeStep = tonumber(idx) or 0; r
 end
 return tab
 end
-function FluentHubUI:AddSettingsTab(label)
+function FluentHubUI:AddSettingsTab(label, opts)
+opts = opts or {}
 local tab = self:AddTab({ Id = "Settings", Label = label or "Settings" })
 tab:AddSection("Appearance")
 tab:AddDropdown({
@@ -1406,6 +1633,21 @@ Items = FluentHubUI.OpacityPresets,
 GetIndex = function() return self._opacityIdx end,
 SetIndex = function(i) self:SetOpacity(i) end,
 })
+if opts.AutoSaveUI ~= false then
+tab:AddSection("Auto-Save Settings")
+self._autoSaveInfo = tab:AddInfoCard({
+Height = 72,
+Text = "Auto-Save : Initializing...\nStatus    : Ready\nFile      : " .. tostring(self._configPath) .. "\nSaves     : 0",
+})
+tab:AddToggle({
+Title = "Auto-Save Settings",
+Desc = string.format("Automatically save changes (%.1fs debounce) and on unload/leave", self._autoSaveDelay or 1.0),
+Get = function() return self._autoSave == true end,
+Set = function(v) self:SetAutoSave(v) end,
+})
+self:_updateAutoSaveInfo()
+if self._autoSave then self:StartAutoSave() end
+end
 tab:AddSection("Config & Controls")
 tab:AddButton({
 Title = "Save Config",
@@ -1413,7 +1655,7 @@ Desc = "Save current settings to " .. tostring(self._configPath),
 ButtonText = "Save",
 Color = FluentHubUI.Tokens.Success,
 Callback = function()
-local ok = self:SaveConfig()
+local ok = self:SaveConfig("manual")
 self:Notify({ Title = ok and "Config Saved" or "Save Failed", Type = ok and "success" or "error" })
 end,
 })
@@ -1491,8 +1733,9 @@ BackgroundColor3 = accent,
 BorderSizePixel = 0,
 ZIndex = 5,
 }, header)
+local discordUrl = resolveDiscordUrl(opts)
 make("TextLabel", {
-Size = UDim2.new(1, -76, 1, 0),
+Size = UDim2.new(1, discordUrl ~= "" and -150 or -76, 1, 0),
 Position = UDim2.fromOffset(30, 0),
 BackgroundTransparency = 1,
 RichText = true,
@@ -1501,6 +1744,7 @@ TextColor3 = T.TextStrong,
 Font = Enum.Font.GothamBold,
 TextSize = 14,
 TextXAlignment = Enum.TextXAlignment.Left,
+TextTruncate = Enum.TextTruncate.AtEnd,
 ZIndex = 5,
 }, header)
 local closeBtn = make("TextButton", {
@@ -1513,6 +1757,12 @@ Font = Enum.Font.GothamBold,
 TextSize = 12,
 ZIndex = 6,
 }, header)
+local setStatusRef
+makeDiscordBtn(header, UDim2.new(1, -114, 0.5, -12), conns, discordUrl, function(copied, url)
+if setStatusRef then
+setStatusRef(copied and ("Copied Discord: " .. url) or ("Discord: " .. url), copied and T.Success or T.Info)
+end
+end)
 make("Frame", {
 Size = UDim2.new(1, -36, 0, 1),
 Position = UDim2.fromOffset(18, 46),
@@ -1611,6 +1861,7 @@ if col then
 tween(boxStroke, 0.16, { Color = col, Transparency = 0.35 })
 end
 end
+setStatusRef = setStatus
 local function cleanup()
 for _, c in ipairs(conns) do pcall(function() c:Disconnect() end) end
 pcall(gui.Destroy, gui)
