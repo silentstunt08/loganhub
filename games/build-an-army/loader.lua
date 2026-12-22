@@ -17,13 +17,13 @@ local CONFIG = {
     -- Link provider ("lootlabs" | "linkvertise" | "workink" | "platoboost" | "panda" | "custom")
     LinkProvider = "lootlabs",
     -- Set your link URL here OR configure GitHub Actions variable GET_KEY_URL (auto-read from daily.json)
-    GetKeyURL    = "https://loganhub-key-worker.triet-hoc-arena.workers.dev/start",
+    GetKeyURL    = "https://loganhub-key-worker.loganvu08.workers.dev/start",
 
     -- Public game asset URLs
     GameRawURL   = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army",
     ManifestURL  = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/daily.json",
     PayloadURL   = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/payload.enc.lua",
-    WorkerURL    = "https://loganhub-key-worker.triet-hoc-arena.workers.dev",
+    WorkerURL    = "https://loganhub-key-worker.loganvu08.workers.dev",
     ServiceID    = "", -- Required only for Platoboost or Panda Development
 
     SavePath     = "LoganHub/key.txt",
