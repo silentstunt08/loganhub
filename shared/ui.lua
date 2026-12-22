@@ -233,6 +233,18 @@ _opacityIdx = tonumber(opts.OpacityIdx) or 2,
 _keybind = keyCodeFromName(opts.Keybind or "RightControl"),
 _configPath = opts.ConfigPath or (tostring(opts.Name or "FluentHub"):gsub("%W+", "") .. "/config.json"),
 _onDestroy = opts.OnDestroy,
+_autoSave = (opts.AutoSave ~= false),
+_autoSaveDelay = math.max(0.25, tonumber(opts.AutoSaveDelay) or 1.0),
+_autoSavePoll = math.max(0.1, tonumber(opts.AutoSavePoll) or 0.25),
+_autoSaveDirty = false,
+_autoSaveDirtyAt = 0,
+_autoSaveCount = 0,
+_autoSaveStatus = writefile and "Watching for changes" or "Unavailable (no writefile)",
+_autoSaveSnapshot = nil,
+_autoSavePendingSnap = nil,
+_autoSaveInfo = nil,
+_autoSaveStarted = false,
+_autoSaveLeaveHooked = false,
 Flags = {},
 }, FluentHubUI)
 local function getAccent()
@@ -513,6 +525,14 @@ if not gpe and inp.KeyCode == self._keybind then
 self:SetVisible(self._uiHidden)
 end
 end))
+if self._autoSave then
+self:_hookAutoSaveLeave()
+task.defer(function()
+if not self._destroyed and self._autoSave then
+self:StartAutoSave()
+end
+end)
+end
 return self
 end
 function FluentHubUI:_applyTheme()
@@ -555,16 +575,91 @@ end
 function FluentHubUI:Notify(opts)
 return self._notify(opts)
 end
-function FluentHubUI:SaveConfig()
-if not (writefile and self._configPath) then return false, "writefile unavailable" end
+local function serializeConfigValue(v, seen)
+local t = type(v)
+if t == "table" then
+seen = seen or {}
+if seen[v] then return "<cycle>" end
+seen[v] = true
+local keys = {}
+for k in pairs(v) do table.insert(keys, tostring(k)) end
+table.sort(keys)
+local parts = {}
+for _, k in ipairs(keys) do
+local raw = v[k]
+if raw == nil then raw = v[tonumber(k)] end
+table.insert(parts, k .. "=" .. serializeConfigValue(raw, seen))
+end
+seen[v] = nil
+return "{" .. table.concat(parts, ",") .. "}"
+end
+return t .. ":" .. tostring(v)
+end
+function FluentHubUI:_configSnapshot()
+return tostring(self._accentIdx)
+.. "|" .. tostring(self._opacityIdx)
+.. "|" .. tostring(self._autoSave)
+.. "|" .. serializeConfigValue(self.Flags)
+end
+function FluentHubUI:_updateAutoSaveInfo()
+local card = self._autoSaveInfo
+if not (card and card.SetText) then return end
+local stateTxt = self._autoSave and "ON" or "OFF"
+if not writefile then
+stateTxt = "UNAVAILABLE (no writefile)"
+elseif self._autoSave and self._autoSaveDirty then
+stateTxt = "ON (Pending...)"
+end
+card.SetText(string.format(
+"Auto-Save : %s\nStatus    : %s\nFile      : %s\nSaves     : %d",
+stateTxt,
+tostring(self._autoSaveStatus or "Ready"),
+tostring(self._configPath or "FluentHub/config.json"),
+tonumber(self._autoSaveCount) or 0
+))
+end
+function FluentHubUI:_hookAutoSaveLeave()
+if self._autoSaveLeaveHooked then return end
+self._autoSaveLeaveHooked = true
+local lp = Players.LocalPlayer
+if lp and Players.PlayerRemoving then
+table.insert(self._conns, Players.PlayerRemoving:Connect(function(plr)
+if plr == lp then
+pcall(function() self:FlushAutoSave("leave") end)
+end
+end))
+end
+end
+function FluentHubUI:SaveConfig(reason)
+if not (writefile and self._configPath) then
+self._autoSaveStatus = "Unavailable (no writefile)"
+self:_updateAutoSaveInfo()
+return false, "writefile unavailable"
+end
 ensureFolder(self._configPath)
 local payload = {
-_meta = { accentIdx = self._accentIdx, opacityIdx = self._opacityIdx },
+_meta = {
+accentIdx = self._accentIdx,
+opacityIdx = self._opacityIdx,
+autoSave = self._autoSave,
+},
 flags = self.Flags,
 }
 local ok, err = pcall(function()
 writefile(self._configPath, HttpService:JSONEncode(payload))
 end)
+if ok then
+local snap = self:_configSnapshot()
+self._autoSaveSnapshot = snap
+self._autoSavePendingSnap = snap
+self._autoSaveDirty = false
+self._autoSaveDirtyAt = 0
+self._autoSaveCount = (self._autoSaveCount or 0) + 1
+self._autoSaveStatus = string.format("Saved (%s) at %s", tostring(reason or "manual"), os.date("%H:%M:%S"))
+else
+self._autoSaveStatus = "Failed: " .. tostring(err or "unknown")
+end
+self:_updateAutoSaveInfo()
 return ok, err
 end
 function FluentHubUI:LoadConfig()
@@ -578,6 +673,7 @@ if not (okDec and type(data) == "table") then return false end
 if type(data._meta) == "table" then
 if tonumber(data._meta.accentIdx) then self._accentIdx = data._meta.accentIdx end
 if tonumber(data._meta.opacityIdx) then self._opacityIdx = data._meta.opacityIdx end
+if type(data._meta.autoSave) == "boolean" then self._autoSave = data._meta.autoSave end
 self:_applyTheme()
 end
 if type(data.flags) == "table" then
@@ -585,7 +681,70 @@ for k, v in pairs(data.flags) do
 self.Flags[k] = v
 end
 end
+local snap = self:_configSnapshot()
+self._autoSaveSnapshot = snap
+self._autoSavePendingSnap = snap
+self._autoSaveDirty = false
+self._autoSaveDirtyAt = 0
+self:_updateAutoSaveInfo()
 return true
+end
+function FluentHubUI:FlushAutoSave(reason)
+if not (self._autoSave and writefile) then return false end
+local snap = self:_configSnapshot()
+if self._autoSaveDirty or (self._autoSaveSnapshot ~= nil and snap ~= self._autoSaveSnapshot) then
+return self:SaveConfig(reason or "auto")
+end
+return false
+end
+function FluentHubUI:SetAutoSave(enabled)
+self._autoSave = (enabled == true)
+if self._autoSave then
+self:_hookAutoSaveLeave()
+self:StartAutoSave()
+end
+self:SaveConfig(self._autoSave and "auto-save on" or "auto-save off")
+self:_updateAutoSaveInfo()
+end
+function FluentHubUI:StartAutoSave()
+if self._autoSaveStarted or self._destroyed then return end
+self._autoSaveStarted = true
+self:_hookAutoSaveLeave()
+task.spawn(function()
+task.wait(0.2)
+if self._destroyed then return end
+local base = self:_configSnapshot()
+self._autoSaveSnapshot = base
+self._autoSavePendingSnap = base
+self._autoSaveDirty = false
+self._autoSaveDirtyAt = 0
+self._autoSaveStatus = writefile and "Watching for changes" or "Unavailable (no writefile)"
+self:_updateAutoSaveInfo()
+while not self._destroyed do
+task.wait(self._autoSavePoll or 0.25)
+if self._destroyed then break end
+if self._autoSave and writefile then
+local now = os.clock()
+local snap = self:_configSnapshot()
+if snap ~= self._autoSavePendingSnap then
+self._autoSavePendingSnap = snap
+if snap ~= self._autoSaveSnapshot then
+self._autoSaveDirty = true
+self._autoSaveDirtyAt = now
+self._autoSaveStatus = "Pending changes..."
+self:_updateAutoSaveInfo()
+else
+self._autoSaveDirty = false
+self._autoSaveDirtyAt = 0
+self._autoSaveStatus = "Synced"
+self:_updateAutoSaveInfo()
+end
+elseif self._autoSaveDirty and (now - self._autoSaveDirtyAt) >= (self._autoSaveDelay or 1.0) then
+self:SaveConfig("auto")
+end
+end
+end
+end)
 end
 function FluentHubUI:SelectTab(tabId, instant)
 self._activeTab = tabId
@@ -616,6 +775,9 @@ end
 end
 function FluentHubUI:Destroy()
 if self._destroyed then return end
+if self._autoSave then
+pcall(function() self:FlushAutoSave("exit") end)
+end
 self._destroyed = true
 if type(self._onDestroy) == "function" then
 pcall(self._onDestroy)
@@ -1391,7 +1553,8 @@ return { Card = card, SetStep = function(idx) activeStep = tonumber(idx) or 0; r
 end
 return tab
 end
-function FluentHubUI:AddSettingsTab(label)
+function FluentHubUI:AddSettingsTab(label, opts)
+opts = opts or {}
 local tab = self:AddTab({ Id = "Settings", Label = label or "Settings" })
 tab:AddSection("Appearance")
 tab:AddDropdown({
@@ -1406,6 +1569,21 @@ Items = FluentHubUI.OpacityPresets,
 GetIndex = function() return self._opacityIdx end,
 SetIndex = function(i) self:SetOpacity(i) end,
 })
+if opts.AutoSaveUI ~= false then
+tab:AddSection("Auto-Save Settings")
+self._autoSaveInfo = tab:AddInfoCard({
+Height = 72,
+Text = "Auto-Save : Initializing...\nStatus    : Ready\nFile      : " .. tostring(self._configPath) .. "\nSaves     : 0",
+})
+tab:AddToggle({
+Title = "Auto-Save Settings",
+Desc = string.format("Automatically save changes (%.1fs debounce) and on unload/leave", self._autoSaveDelay or 1.0),
+Get = function() return self._autoSave == true end,
+Set = function(v) self:SetAutoSave(v) end,
+})
+self:_updateAutoSaveInfo()
+if self._autoSave then self:StartAutoSave() end
+end
 tab:AddSection("Config & Controls")
 tab:AddButton({
 Title = "Save Config",
@@ -1413,7 +1591,7 @@ Desc = "Save current settings to " .. tostring(self._configPath),
 ButtonText = "Save",
 Color = FluentHubUI.Tokens.Success,
 Callback = function()
-local ok = self:SaveConfig()
+local ok = self:SaveConfig("manual")
 self:Notify({ Title = ok and "Config Saved" or "Save Failed", Type = ok and "success" or "error" })
 end,
 })
