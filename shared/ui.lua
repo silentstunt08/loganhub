@@ -839,6 +839,7 @@ end
 end
 function FluentHubUI:Destroy()
 if self._destroyed then return end
+if setthreadidentity then pcall(setthreadidentity, 8) end
 if self._autoSave then
 pcall(function() self:FlushAutoSave("exit") end)
 end
@@ -849,7 +850,14 @@ end
 for _, c in ipairs(self._conns) do
 pcall(function() c:Disconnect() end)
 end
-if self._gui then pcall(self._gui.Destroy, self._gui) end
+local gui = self._gui
+self._gui = nil
+if gui then
+pcall(function()
+if setthreadidentity then pcall(setthreadidentity, 8) end
+gui:Destroy()
+end)
+end
 end
 function FluentHubUI:AddTab(opts)
 if type(opts) == "string" then opts = { Id = opts, Label = opts } end
