@@ -17,6 +17,6 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhu
 ```
 
 ## Key System
-- Free **Daily Keys** rotate automatically every day at **00:00 GMT+7**.
+- Free **Daily Keys** rotate automatically every day at **00:00 GMT+7** (shared across all games).
 - Click **Copy Get-Key Link** inside the in-game key prompt to obtain today's key.
-- Saved valid keys auto-login on launch until daily rotation.
+- Saved valid keys auto-login across every LoganHub script until daily rotation.

@@ -7,6 +7,7 @@
 local CONFIG = {
     Title        = "LoganHub | Build an Army!",
     Subtitle     = "Complete the Lootlabs checkpoint to get your daily key.",
+    GameSlug     = "build-an-army",
     -- Auth modes:
     --   "worker"      : Cloudflare Worker (strongest — payload served only after verification)
     --   "github_json" : Verify via salted SHA-256 hashes in daily.json (free GitHub setup)
@@ -19,9 +20,10 @@ local CONFIG = {
     -- Set your link URL here OR configure GitHub Actions variable GET_KEY_URL (auto-read from daily.json)
     GetKeyURL    = "https://loganhub-key-worker.loganvu08.workers.dev/start",
 
-    -- Public game asset URLs
+    -- Public shared & game asset URLs
+    SharedRawURL = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/shared",
     GameRawURL   = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army",
-    ManifestURL  = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/daily.json",
+    ManifestURL  = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/shared/daily.json",
     PayloadURL   = "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/payload.enc.lua",
     WorkerURL    = "https://loganhub-key-worker.loganvu08.workers.dev",
     ServiceID    = "", -- Required only for Platoboost or Panda Development
@@ -35,9 +37,9 @@ local function fetch(url)
     return game:HttpGet(url .. sep .. "t=" .. tostring(os.time()), true)
 end
 
--- 1) Load runtime UI & KeySystem modules
-local FluentHubUI = loadstring(fetch(CONFIG.GameRawURL .. "/ui.lua"))()
-local KeySystem   = loadstring(fetch(CONFIG.GameRawURL .. "/keysystem.lua"))()
+-- 1) Load shared runtime UI & KeySystem modules
+local FluentHubUI = loadstring(fetch(CONFIG.SharedRawURL .. "/ui.lua"))()
+local KeySystem   = loadstring(fetch(CONFIG.SharedRawURL .. "/keysystem.lua"))()
 
 -- 2) Run Key Gate
 CONFIG.ShowKeyGate = FluentHubUI.ShowKeyGate
@@ -52,17 +54,18 @@ local payloadSrc
 if CONFIG.Mode == "worker" and CONFIG.WorkerURL ~= "" then
     local hs = game:GetService("HttpService")
     local hwid = KeySystem.GetHWID()
-    local url = ("%s/api/payload?key=%s&hwid=%s"):format(
+    local url = ("%s/api/payload?key=%s&hwid=%s&game=%s"):format(
         CONFIG.WorkerURL:gsub("/+$", ""),
         hs:UrlEncode(verifiedKey or ""),
-        hs:UrlEncode(hwid)
+        hs:UrlEncode(hwid),
+        hs:UrlEncode(CONFIG.GameSlug or "")
     )
     payloadSrc = fetch(url)
 else
     payloadSrc = fetch(CONFIG.PayloadURL)
 end
 
-getgenv().LoganHubAuth = { Role = role, VerifiedAt = os.time() }
+getgenv().LoganHubAuth = { Role = role, Game = CONFIG.GameSlug, VerifiedAt = os.time() }
 local runFn, err = loadstring(payloadSrc)
 if not runFn then
     error("[LoganHub] Failed to load payload: " .. tostring(err), 0)
