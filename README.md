@@ -1,7 +1,17 @@
 # LoganHub
 
-Official loader repository for **LoganHub** game scripts.  
-Copy and execute the loadstring for your game in a Roblox executor.
+Official loader repository for **LoganHub** game scripts.
+
+## Universal Loader (Auto-Detect Game)
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/loader.lua"))()
+```
+
+Automatically checks the current Roblox game (`PlaceId` / `GameId`):
+- Loads the **Key System** first if the game requires a key.
+- Loads directly if the game is **Key-Free**.
+- Shows an English notification (`There is no script available for this game yet.`) if unsupported.
 
 ## Supported Games
 
@@ -11,7 +21,7 @@ Copy and execute the loadstring for your game in a Roblox executor.
 | **Throw An Egg Into Space** | Online | Daily Key | `games/throw-an-egg-into-space/loader.lua` |
 | **THE BLEAK** | Online | Key-Free | `games/the-bleak/loader.lua` |
 
-## Loadstrings
+## Per-Game Loadstrings
 
 ### Build an Army!
 ```lua

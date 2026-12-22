@@ -38,11 +38,11 @@ local function fetch(url)
 end
 
 -- 1) Load shared runtime UI & KeySystem modules
-local FluentHubUI = loadstring(fetch(CONFIG.SharedRawURL .. "/ui.lua"))()
-local KeySystem   = loadstring(fetch(CONFIG.SharedRawURL .. "/keysystem.lua"))()
+local LoganHubUI = loadstring(fetch(CONFIG.SharedRawURL .. "/ui.lua"))()
+local KeySystem  = loadstring(fetch(CONFIG.SharedRawURL .. "/keysystem.lua"))()
 
 -- 2) Run Key Gate
-CONFIG.ShowKeyGate = FluentHubUI.ShowKeyGate
+CONFIG.ShowKeyGate = LoganHubUI.ShowKeyGate
 local ok, role, verifiedKey = KeySystem.Authenticate(CONFIG)
 if not ok then
     warn("[LoganHub] Key verification cancelled or failed.")

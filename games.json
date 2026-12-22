@@ -1,0 +1,39 @@
+{
+  "publicRepo": "silentstunt08/loganhub",
+  "workerUrl": "https://loganhub-key-worker.loganvu08.workers.dev",
+  "linkProvider": "lootlabs",
+  "discordUrl": "https://discord.gg/ZkBfTx6z9",
+  "games": {
+    "build-an-army": {
+      "title": "Build an Army!",
+      "status": "Online",
+      "keyFree": false,
+      "placeIds": [],
+      "gameIds": [],
+      "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/loader.lua",
+      "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/build-an-army/payload.enc.lua"
+    },
+    "throw-an-egg-into-space": {
+      "title": "Throw An Egg Into Space",
+      "status": "Online",
+      "keyFree": false,
+      "placeIds": [
+        128516664027669
+      ],
+      "gameIds": [],
+      "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/throw-an-egg-into-space/loader.lua",
+      "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/throw-an-egg-into-space/payload.enc.lua"
+    },
+    "the-bleak": {
+      "title": "THE BLEAK",
+      "status": "Online",
+      "keyFree": true,
+      "placeIds": [
+        127962920034579
+      ],
+      "gameIds": [],
+      "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/the-bleak/loader.lua",
+      "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/the-bleak/payload.enc.lua"
+    }
+  }
+}

@@ -1,10 +1,10 @@
-local FluentHubUI = {}
-FluentHubUI.__index = FluentHubUI
+local LoganHubUI = {}
+LoganHubUI.__index = LoganHubUI
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
-FluentHubUI.Tokens = {
+LoganHubUI.Tokens = {
 BgBase      = Color3.fromRGB(26, 27, 31),
 BgGradTop   = Color3.fromRGB(40, 42, 48),
 BgGradBot   = Color3.fromRGB(20, 21, 25),
@@ -21,17 +21,17 @@ Warning     = Color3.fromRGB(245, 168, 42),
 Danger      = Color3.fromRGB(196, 52, 62),
 Info        = Color3.fromRGB(0, 162, 255),
 }
-FluentHubUI.OpacityPresets = { "Glass (18%)", "Balanced (14%)", "Solid (4%)" }
-FluentHubUI.OpacityValues  = { 0.18, 0.14, 0.04 }
-FluentHubUI.AccentPresets  = { "Fluent Blue", "Violet", "Emerald", "Amber", "Rose" }
-FluentHubUI.AccentColors   = {
+LoganHubUI.OpacityPresets = { "Glass (18%)", "Balanced (14%)", "Solid (4%)" }
+LoganHubUI.OpacityValues  = { 0.18, 0.14, 0.04 }
+LoganHubUI.AccentPresets  = { "Logan Blue", "Violet", "Emerald", "Amber", "Rose" }
+LoganHubUI.AccentColors   = {
 Color3.fromRGB(0, 162, 255),
 Color3.fromRGB(152, 108, 255),
 Color3.fromRGB(36, 198, 128),
 Color3.fromRGB(245, 168, 42),
 Color3.fromRGB(244, 76, 114),
 }
-FluentHubUI.DiscordURL     = "https://discord.gg/ZkBfTx6z9"
+LoganHubUI.DiscordURL     = "https://discord.gg/ZkBfTx6z9"
 local function getGuiParent()
 local ok, p = pcall(function()
 return (gethui and gethui()) or game:GetService("CoreGui")
@@ -80,13 +80,13 @@ return false
 end
 local function resolveDiscordUrl(opts)
 if opts and opts.DiscordURL == false then return "" end
-local raw = (opts and opts.DiscordURL ~= nil) and opts.DiscordURL or FluentHubUI.DiscordURL
+local raw = (opts and opts.DiscordURL ~= nil) and opts.DiscordURL or LoganHubUI.DiscordURL
 return tostring(raw or ""):gsub("^%s+", ""):gsub("%s+$", "")
 end
 local function makeDiscordBtn(parent, pos, conns, url, onCopy)
 if not url or url == "" then return nil end
 local blurple = Color3.fromRGB(88, 101, 242)
-local success = FluentHubUI.Tokens.Success
+local success = LoganHubUI.Tokens.Success
 local btn = make("TextButton", {
 Name = "DiscordBtn",
 Size = UDim2.fromOffset(70, 24),
@@ -188,7 +188,7 @@ return function(opts)
 if type(opts) == "string" then opts = { Title = opts } end
 opts = opts or {}
 orderSeq += 1
-local T = FluentHubUI.Tokens
+local T = LoganHubUI.Tokens
 local kind = tostring(opts.Type or "info"):lower()
 local barColor = getAccent()
 if kind == "success" then barColor = T.Success
@@ -255,10 +255,10 @@ end
 end)
 end
 end
-function FluentHubUI.CreateWindow(opts)
+function LoganHubUI.CreateWindow(opts)
 opts = opts or {}
-local T = FluentHubUI.Tokens
-local guiName = tostring(opts.GuiName or (opts.Name or "FluentHub"):gsub("%s+", "") .. "UI")
+local T = LoganHubUI.Tokens
+local guiName = tostring(opts.GuiName or (opts.Name or "LoganHub"):gsub("%s+", "") .. "UI")
 local parent = getGuiParent()
 local old = parent:FindFirstChild(guiName)
 if old then pcall(old.Destroy, old) end
@@ -286,7 +286,7 @@ _accentIdx = tonumber(opts.AccentIdx) or 1,
 _customAccent = (typeof(opts.AccentColor) == "Color3") and opts.AccentColor or nil,
 _opacityIdx = tonumber(opts.OpacityIdx) or 2,
 _keybind = keyCodeFromName(opts.Keybind or "RightControl"),
-_configPath = opts.ConfigPath or (tostring(opts.Name or "FluentHub"):gsub("%W+", "") .. "/config.json"),
+_configPath = opts.ConfigPath or (tostring(opts.Name or "LoganHub"):gsub("%W+", "") .. "/config.json"),
 _onDestroy = opts.OnDestroy,
 _autoSave = (opts.AutoSave ~= false),
 _autoSaveDelay = math.max(0.25, tonumber(opts.AutoSaveDelay) or 1.0),
@@ -301,12 +301,12 @@ _autoSaveInfo = nil,
 _autoSaveStarted = false,
 _autoSaveLeaveHooked = false,
 Flags = {},
-}, FluentHubUI)
+}, LoganHubUI)
 local function getAccent()
-return self._customAccent or FluentHubUI.AccentColors[self._accentIdx] or FluentHubUI.AccentColors[1]
+return self._customAccent or LoganHubUI.AccentColors[self._accentIdx] or LoganHubUI.AccentColors[1]
 end
 local function getBgAlpha()
-return FluentHubUI.OpacityValues[self._opacityIdx] or 0.14
+return LoganHubUI.OpacityValues[self._opacityIdx] or 0.14
 end
 self._getAccent = getAccent
 self._notify = attachNotifier(gui, self._conns, getAccent)
@@ -363,7 +363,7 @@ Size = UDim2.fromOffset(118, 32),
 Position = UDim2.new(0, 18, 0.5, -16),
 BackgroundColor3 = T.BgBase,
 BackgroundTransparency = 0.14,
-Text = tostring(opts.Name or "FluentHub"),
+Text = tostring(opts.Name or "LoganHub"),
 TextColor3 = T.Text,
 Font = Enum.Font.GothamBold,
 TextSize = 12,
@@ -397,7 +397,7 @@ Size = UDim2.new(0, 260, 1, 0),
 Position = UDim2.fromOffset(16, 0),
 BackgroundTransparency = 1,
 RichText = true,
-Text = tostring(opts.Name or "FluentHub") .. subTxt,
+Text = tostring(opts.Name or "LoganHub") .. subTxt,
 TextColor3 = T.Text,
 Font = Enum.Font.GothamSemibold,
 TextSize = 13,
@@ -599,8 +599,8 @@ end)
 end
 return self
 end
-function FluentHubUI:_applyTheme()
-self._main.BackgroundTransparency = FluentHubUI.OpacityValues[self._opacityIdx] or 0.14
+function LoganHubUI:_applyTheme()
+self._main.BackgroundTransparency = LoganHubUI.OpacityValues[self._opacityIdx] or 0.14
 local acc = self._getAccent()
 self._restoreDot.BackgroundColor3 = acc
 self._activePill.BackgroundColor3 = acc
@@ -608,35 +608,35 @@ for _, fn in ipairs(self._themeCallbacks) do
 pcall(fn, acc)
 end
 end
-function FluentHubUI:SetAccent(idxOrColor)
+function LoganHubUI:SetAccent(idxOrColor)
 if typeof(idxOrColor) == "Color3" then
 self._customAccent = idxOrColor
 else
 self._customAccent = nil
-self._accentIdx = math.clamp(tonumber(idxOrColor) or 1, 1, #FluentHubUI.AccentColors)
+self._accentIdx = math.clamp(tonumber(idxOrColor) or 1, 1, #LoganHubUI.AccentColors)
 end
 self:_applyTheme()
 end
-function FluentHubUI:SetOpacity(idx)
-self._opacityIdx = math.clamp(tonumber(idx) or 2, 1, #FluentHubUI.OpacityValues)
+function LoganHubUI:SetOpacity(idx)
+self._opacityIdx = math.clamp(tonumber(idx) or 2, 1, #LoganHubUI.OpacityValues)
 self:_applyTheme()
 end
-function FluentHubUI:SetSubHeader(text)
+function LoganHubUI:SetSubHeader(text)
 if self._subHeaderLbl then self._subHeaderLbl.Text = tostring(text or "") end
 end
-function FluentHubUI:SetFooter(text)
+function LoganHubUI:SetFooter(text)
 if self._footerLbl then self._footerLbl.Text = tostring(text or "") end
 end
-function FluentHubUI:SetVisible(vis)
+function LoganHubUI:SetVisible(vis)
 self._uiHidden = not vis
 self._winWrap.Visible = vis
 self._restorePill.Visible = not vis
 end
-function FluentHubUI:Center()
+function LoganHubUI:Center()
 local sz = self._isExpanded and self._sizes.large or self._sizes.win
 tween(self._winWrap, 0.2, { Position = UDim2.new(0.5, -math.floor(sz.X / 2), 0.5, -math.floor(sz.Y / 2)) })
 end
-function FluentHubUI:Notify(opts)
+function LoganHubUI:Notify(opts)
 return self._notify(opts)
 end
 local function serializeConfigValue(v, seen)
@@ -659,13 +659,13 @@ return "{" .. table.concat(parts, ",") .. "}"
 end
 return t .. ":" .. tostring(v)
 end
-function FluentHubUI:_configSnapshot()
+function LoganHubUI:_configSnapshot()
 return tostring(self._accentIdx)
 .. "|" .. tostring(self._opacityIdx)
 .. "|" .. tostring(self._autoSave)
 .. "|" .. serializeConfigValue(self.Flags)
 end
-function FluentHubUI:_updateAutoSaveInfo()
+function LoganHubUI:_updateAutoSaveInfo()
 local card = self._autoSaveInfo
 if not (card and card.SetText) then return end
 local stateTxt = self._autoSave and "ON" or "OFF"
@@ -678,11 +678,11 @@ card.SetText(string.format(
 "Auto-Save : %s\nStatus    : %s\nFile      : %s\nSaves     : %d",
 stateTxt,
 tostring(self._autoSaveStatus or "Ready"),
-tostring(self._configPath or "FluentHub/config.json"),
+tostring(self._configPath or "LoganHub/config.json"),
 tonumber(self._autoSaveCount) or 0
 ))
 end
-function FluentHubUI:_hookAutoSaveLeave()
+function LoganHubUI:_hookAutoSaveLeave()
 if self._autoSaveLeaveHooked then return end
 self._autoSaveLeaveHooked = true
 local lp = Players.LocalPlayer
@@ -694,7 +694,7 @@ end
 end))
 end
 end
-function FluentHubUI:SaveConfig(reason)
+function LoganHubUI:SaveConfig(reason)
 if not (writefile and self._configPath) then
 self._autoSaveStatus = "Unavailable (no writefile)"
 self:_updateAutoSaveInfo()
@@ -726,7 +726,7 @@ end
 self:_updateAutoSaveInfo()
 return ok, err
 end
-function FluentHubUI:LoadConfig()
+function LoganHubUI:LoadConfig()
 if not (isfile and readfile and self._configPath) then return false end
 local ok, exists = pcall(isfile, self._configPath)
 if not (ok and exists) then return false end
@@ -753,7 +753,7 @@ self._autoSaveDirtyAt = 0
 self:_updateAutoSaveInfo()
 return true
 end
-function FluentHubUI:FlushAutoSave(reason)
+function LoganHubUI:FlushAutoSave(reason)
 if not (self._autoSave and writefile) then return false end
 local snap = self:_configSnapshot()
 if self._autoSaveDirty or (self._autoSaveSnapshot ~= nil and snap ~= self._autoSaveSnapshot) then
@@ -761,7 +761,7 @@ return self:SaveConfig(reason or "auto")
 end
 return false
 end
-function FluentHubUI:SetAutoSave(enabled)
+function LoganHubUI:SetAutoSave(enabled)
 self._autoSave = (enabled == true)
 if self._autoSave then
 self:_hookAutoSaveLeave()
@@ -770,7 +770,7 @@ end
 self:SaveConfig(self._autoSave and "auto-save on" or "auto-save off")
 self:_updateAutoSaveInfo()
 end
-function FluentHubUI:StartAutoSave()
+function LoganHubUI:StartAutoSave()
 if self._autoSaveStarted or self._destroyed then return end
 self._autoSaveStarted = true
 self:_hookAutoSaveLeave()
@@ -810,9 +810,9 @@ end
 end
 end)
 end
-function FluentHubUI:SelectTab(tabId, instant)
+function LoganHubUI:SelectTab(tabId, instant)
 self._activeTab = tabId
-local T = FluentHubUI.Tokens
+local T = LoganHubUI.Tokens
 for id, page in pairs(self._tabPages) do
 page.Visible = (id == tabId)
 end
@@ -837,7 +837,7 @@ else
 tween(self._activePill, 0.18, { Position = UDim2.fromOffset(10, targetY) })
 end
 end
-function FluentHubUI:Destroy()
+function LoganHubUI:Destroy()
 if self._destroyed then return end
 if setthreadidentity then pcall(setthreadidentity, 8) end
 if self._autoSave then
@@ -859,10 +859,10 @@ gui:Destroy()
 end)
 end
 end
-function FluentHubUI:AddTab(opts)
+function LoganHubUI:AddTab(opts)
 if type(opts) == "string" then opts = { Id = opts, Label = opts } end
 opts = opts or {}
-local T = FluentHubUI.Tokens
+local T = LoganHubUI.Tokens
 local id = tostring(opts.Id or opts.Label or ("Tab" .. tostring(#self._tabOrder + 1)))
 local label = tostring(opts.Label or id)
 local order = #self._tabOrder + 1
@@ -1625,19 +1625,19 @@ return { Card = card, SetStep = function(idx) activeStep = tonumber(idx) or 0; r
 end
 return tab
 end
-function FluentHubUI:AddSettingsTab(label, opts)
+function LoganHubUI:AddSettingsTab(label, opts)
 opts = opts or {}
 local tab = self:AddTab({ Id = "Settings", Label = label or "Settings" })
 tab:AddSection("Appearance")
 tab:AddDropdown({
 Title = "Accent Color",
-Items = FluentHubUI.AccentPresets,
+Items = LoganHubUI.AccentPresets,
 GetIndex = function() return self._accentIdx end,
 SetIndex = function(i) self:SetAccent(i) end,
 })
 tab:AddDropdown({
 Title = "Window Transparency",
-Items = FluentHubUI.OpacityPresets,
+Items = LoganHubUI.OpacityPresets,
 GetIndex = function() return self._opacityIdx end,
 SetIndex = function(i) self:SetOpacity(i) end,
 })
@@ -1661,7 +1661,7 @@ tab:AddButton({
 Title = "Save Config",
 Desc = "Save current settings to " .. tostring(self._configPath),
 ButtonText = "Save",
-Color = FluentHubUI.Tokens.Success,
+Color = LoganHubUI.Tokens.Success,
 Callback = function()
 local ok = self:SaveConfig("manual")
 self:Notify({ Title = ok and "Config Saved" or "Save Failed", Type = ok and "success" or "error" })
@@ -1677,20 +1677,20 @@ tab:AddButton({
 Title = "Unload Script",
 Desc = "Stops loops and closes the UI completely",
 ButtonText = "Destroy",
-Color = FluentHubUI.Tokens.Danger,
+Color = LoganHubUI.Tokens.Danger,
 Callback = function() self:Destroy() end,
 })
 return tab
 end
-function FluentHubUI.ShowKeyGate(opts)
+function LoganHubUI.ShowKeyGate(opts)
 opts = opts or {}
-local T = FluentHubUI.Tokens
-local accent = opts.AccentColor or FluentHubUI.AccentColors[1]
+local T = LoganHubUI.Tokens
+local accent = opts.AccentColor or LoganHubUI.AccentColors[1]
 local parent = getGuiParent()
-local old = parent:FindFirstChild("FluentKeyGateUI")
+local old = parent:FindFirstChild("LoganKeyGateUI")
 if old then pcall(old.Destroy, old) end
 local gui = make("ScreenGui", {
-Name = "FluentKeyGateUI",
+Name = "LoganKeyGateUI",
 ResetOnSpawn = false,
 IgnoreGuiInset = true,
 ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
@@ -1928,4 +1928,4 @@ end
 cleanup()
 return resultOk, resultRole, resultKey
 end
-return FluentHubUI
+return LoganHubUI
