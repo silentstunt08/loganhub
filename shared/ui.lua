@@ -4,6 +4,8 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
+local okVU, VirtualUser = pcall(function() return game:GetService("VirtualUser") end)
+if not okVU then VirtualUser = nil end
 LoganHubUI.Tokens = {
 BgBase      = Color3.fromRGB(26, 27, 31),
 BgGradTop   = Color3.fromRGB(40, 42, 48),
@@ -300,6 +302,11 @@ _autoSavePendingSnap = nil,
 _autoSaveInfo = nil,
 _autoSaveStarted = false,
 _autoSaveLeaveHooked = false,
+_antiAfk = (opts.AntiAfk ~= false),
+_antiAfkConn = nil,
+_antiAfkCount = 0,
+_antiAfkLast = nil,
+_antiAfkInfo = nil,
 Flags = {},
 }, LoganHubUI)
 local function getAccent()
@@ -597,6 +604,13 @@ self:StartAutoSave()
 end
 end)
 end
+if self._antiAfk then
+task.defer(function()
+if not self._destroyed and self._antiAfk and not self._antiAfkConn then
+self:_bindAntiAfk()
+end
+end)
+end
 return self
 end
 function LoganHubUI:_applyTheme()
@@ -663,6 +677,7 @@ function LoganHubUI:_configSnapshot()
 return tostring(self._accentIdx)
 .. "|" .. tostring(self._opacityIdx)
 .. "|" .. tostring(self._autoSave)
+.. "|" .. tostring(self._antiAfk)
 .. "|" .. serializeConfigValue(self.Flags)
 end
 function LoganHubUI:_updateAutoSaveInfo()
@@ -706,6 +721,7 @@ _meta = {
 accentIdx = self._accentIdx,
 opacityIdx = self._opacityIdx,
 autoSave = self._autoSave,
+antiAfk = self._antiAfk,
 },
 flags = self.Flags,
 }
@@ -738,6 +754,7 @@ if type(data._meta) == "table" then
 if tonumber(data._meta.accentIdx) then self._accentIdx = data._meta.accentIdx end
 if tonumber(data._meta.opacityIdx) then self._opacityIdx = data._meta.opacityIdx end
 if type(data._meta.autoSave) == "boolean" then self._autoSave = data._meta.autoSave end
+if type(data._meta.antiAfk) == "boolean" then self:SetAntiAfk(data._meta.antiAfk, true) end
 self:_applyTheme()
 end
 if type(data.flags) == "table" then
@@ -837,6 +854,72 @@ else
 tween(self._activePill, 0.18, { Position = UDim2.fromOffset(10, targetY) })
 end
 end
+function LoganHubUI:_updateAntiAfkInfo()
+local card = self._antiAfkInfo
+if not (card and card.SetText) then return end
+local lp = Players.LocalPlayer
+local stateTxt = self._antiAfk and "ON" or "OFF"
+if not (VirtualUser and lp) then
+stateTxt = "UNAVAILABLE"
+end
+card.SetText(string.format(
+"Anti-AFK  : %s\nPrevented : %d\nLast      : %s",
+stateTxt,
+tonumber(self._antiAfkCount) or 0,
+tostring(self._antiAfkLast or "Never")
+))
+end
+function LoganHubUI:_unbindAntiAfk()
+if self._antiAfkConn then
+pcall(function() self._antiAfkConn:Disconnect() end)
+self._antiAfkConn = nil
+end
+end
+function LoganHubUI:_bindAntiAfk()
+self:_unbindAntiAfk()
+if self._destroyed or not self._antiAfk then
+self:_updateAntiAfkInfo()
+return false
+end
+local lp = Players.LocalPlayer
+if not (lp and VirtualUser) then
+self:_updateAntiAfkInfo()
+return false
+end
+local ok, conn = pcall(function()
+return lp.Idled:Connect(function()
+if self._destroyed or not self._antiAfk then return end
+local okClick = pcall(function()
+VirtualUser:CaptureController()
+VirtualUser:ClickButton2(Vector2.new())
+end)
+if okClick then
+self._antiAfkCount = (self._antiAfkCount or 0) + 1
+self._antiAfkLast = os.date("%H:%M:%S")
+self:_updateAntiAfkInfo()
+end
+end)
+end)
+if ok and conn then
+self._antiAfkConn = conn
+end
+self:_updateAntiAfkInfo()
+return ok and conn ~= nil
+end
+function LoganHubUI:SetAntiAfk(enabled, silent)
+self._antiAfk = (enabled == true)
+if self._antiAfk then
+self:_bindAntiAfk()
+else
+self:_unbindAntiAfk()
+self:_updateAntiAfkInfo()
+end
+if not silent then
+if self._autoSave then
+self:SaveConfig(self._antiAfk and "anti-afk on" or "anti-afk off")
+end
+end
+end
 function LoganHubUI:Destroy()
 if self._destroyed then return end
 if setthreadidentity then pcall(setthreadidentity, 8) end
@@ -844,6 +927,7 @@ if self._autoSave then
 pcall(function() self:FlushAutoSave("exit") end)
 end
 self._destroyed = true
+self:_unbindAntiAfk()
 if type(self._onDestroy) == "function" then
 pcall(self._onDestroy)
 end
@@ -1655,6 +1739,30 @@ Set = function(v) self:SetAutoSave(v) end,
 })
 self:_updateAutoSaveInfo()
 if self._autoSave then self:StartAutoSave() end
+end
+if opts.AntiAfkUI ~= false then
+tab:AddSection("Anti-AFK")
+self._antiAfkInfo = tab:AddInfoCard({
+Height = 58,
+Text = "Anti-AFK  : Initializing...\nPrevented : 0\nLast      : Never",
+})
+tab:AddToggle({
+Title = "Anti-AFK",
+Desc = "Prevents Roblox's 20-minute idle kick via VirtualUser on Idled",
+Get = function() return self._antiAfk == true end,
+Set = function(v)
+self:SetAntiAfk(v)
+self:Notify({
+Title = "Anti-AFK",
+Content = v and "Anti-AFK enabled" or "Anti-AFK disabled",
+Type = v and "success" or "warn",
+})
+end,
+})
+self:_updateAntiAfkInfo()
+if self._antiAfk and not self._antiAfkConn then
+self:_bindAntiAfk()
+end
 end
 tab:AddSection("Config & Controls")
 tab:AddButton({
