@@ -22,6 +22,7 @@ Automatically checks the current Roblox game (`PlaceId` / `GameId`):
 | **THE BLEAK** | Online | Key-Free | `games/the-bleak/loader.lua` |
 | **Reverse Tower Defense** | Online | Key-Free | `games/reverse-tower-defense/loader.lua` |
 | **Sneaky Thief** | Online | Key-Free | `games/sneaky-thief/loader.lua` |
+| **Jazz Band Simulator** | Online | Key-Free | `games/jazz-band-simulator/loader.lua` |
 
 ## Per-Game Loadstrings
 
@@ -48,6 +49,11 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhu
 ### Sneaky Thief
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/sneaky-thief/loader.lua"))()
+```
+
+### Jazz Band Simulator
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/jazz-band-simulator/loader.lua"))()
 ```
 
 ## Key System

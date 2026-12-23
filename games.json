@@ -61,6 +61,19 @@
       "gameIds": [],
       "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/sneaky-thief/loader.lua",
       "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/sneaky-thief/payload.enc.lua"
+    },
+    "jazz-band-simulator": {
+      "title": "Jazz Band Simulator",
+      "status": "Online",
+      "keyFree": true,
+      "placeIds": [
+        115705328300641
+      ],
+      "gameIds": [
+        10779613180
+      ],
+      "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/jazz-band-simulator/loader.lua",
+      "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/jazz-band-simulator/payload.enc.lua"
     }
   }
 }
