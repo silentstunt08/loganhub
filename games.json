@@ -50,6 +50,17 @@
       "gameIds": [],
       "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/reverse-tower-defense/loader.lua",
       "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/reverse-tower-defense/payload.enc.lua"
+    },
+    "sneaky-thief": {
+      "title": "Sneaky Thief",
+      "status": "Online",
+      "keyFree": true,
+      "placeIds": [
+        124077160807180
+      ],
+      "gameIds": [],
+      "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/sneaky-thief/loader.lua",
+      "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/sneaky-thief/payload.enc.lua"
     }
   }
 }
