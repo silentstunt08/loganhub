@@ -18,7 +18,7 @@ Automatically checks the current Roblox game (`PlaceId` / `GameId`):
 | Game | Status | Key System | Loadstring |
 |---|---|---|---|
 | **Build an Army!** | Online | Daily Key | `games/build-an-army/loader.lua` |
-| **Throw An Egg Into Space** | Online | Daily Key | `games/throw-an-egg-into-space/loader.lua` |
+| **Throw An Egg Into Space** | Online | Key-Free | `games/throw-an-egg-into-space/loader.lua` |
 | **THE BLEAK** | Online | Key-Free | `games/the-bleak/loader.lua` |
 | **Reverse Tower Defense** | Online | Key-Free | `games/reverse-tower-defense/loader.lua` |
 | **Sneaky Thief** | Online | Key-Free | `games/sneaky-thief/loader.lua` |

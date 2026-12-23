@@ -20,7 +20,7 @@
     "throw-an-egg-into-space": {
       "title": "Throw An Egg Into Space",
       "status": "Online",
-      "keyFree": false,
+      "keyFree": true,
       "placeIds": [
         128516664027669
       ],
