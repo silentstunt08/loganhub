@@ -87,6 +87,20 @@
       ],
       "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/anime-chess/loader.lua",
       "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/anime-chess/payload.enc.lua"
+    },
+    "survival-game": {
+      "title": "The Survival Game",
+      "status": "Online",
+      "keyFree": true,
+      "placeIds": [
+        113891000465384,
+        124321724131587
+      ],
+      "gameIds": [
+        10777148863
+      ],
+      "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/survival-game/loader.lua",
+      "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/survival-game/payload.enc.lua"
     }
   }
 }

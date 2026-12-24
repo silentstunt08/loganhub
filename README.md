@@ -24,6 +24,7 @@ Automatically checks the current Roblox game (`PlaceId` / `GameId`):
 | **Sneaky Thief** | Online | Key-Free | `games/sneaky-thief/loader.lua` |
 | **Jazz Band Simulator** | Online | Key-Free | `games/jazz-band-simulator/loader.lua` |
 | **Anime Chess** | Online | Key-Free | `games/anime-chess/loader.lua` |
+| **The Survival Game** | Online | Key-Free | `games/survival-game/loader.lua` |
 
 ## Per-Game Loadstrings
 
@@ -60,6 +61,11 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhu
 ### Anime Chess
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/anime-chess/loader.lua"))()
+```
+
+### The Survival Game
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/survival-game/loader.lua"))()
 ```
 
 ## Key System
