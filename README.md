@@ -23,6 +23,7 @@ Automatically checks the current Roblox game (`PlaceId` / `GameId`):
 | **Reverse Tower Defense** | Online | Key-Free | `games/reverse-tower-defense/loader.lua` |
 | **Sneaky Thief** | Online | Key-Free | `games/sneaky-thief/loader.lua` |
 | **Jazz Band Simulator** | Online | Key-Free | `games/jazz-band-simulator/loader.lua` |
+| **Anime Chess** | Online | Key-Free | `games/anime-chess/loader.lua` |
 
 ## Per-Game Loadstrings
 
@@ -54,6 +55,11 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhu
 ### Jazz Band Simulator
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/jazz-band-simulator/loader.lua"))()
+```
+
+### Anime Chess
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/anime-chess/loader.lua"))()
 ```
 
 ## Key System

@@ -74,6 +74,19 @@
       ],
       "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/jazz-band-simulator/loader.lua",
       "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/jazz-band-simulator/payload.enc.lua"
+    },
+    "anime-chess": {
+      "title": "Anime Chess",
+      "status": "Online",
+      "keyFree": true,
+      "placeIds": [
+        123208467245916
+      ],
+      "gameIds": [
+        10782377923
+      ],
+      "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/anime-chess/loader.lua",
+      "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/anime-chess/payload.enc.lua"
     }
   }
 }
