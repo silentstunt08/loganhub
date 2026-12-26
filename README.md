@@ -25,6 +25,7 @@ Automatically checks the current Roblox game (`PlaceId` / `GameId`):
 | **Jazz Band Simulator** | Online | Key-Free | `games/jazz-band-simulator/loader.lua` |
 | **Anime Chess** | Online | Key-Free | `games/anime-chess/loader.lua` |
 | **The Survival Game** | Online | Key-Free | `games/survival-game/loader.lua` |
+| **Heaven Incremental** | Online | Key-Free | `games/heaven-incremental/loader.lua` |
 
 ## Per-Game Loadstrings
 
@@ -66,6 +67,11 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhu
 ### The Survival Game
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/survival-game/loader.lua"))()
+```
+
+### Heaven Incremental
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/heaven-incremental/loader.lua"))()
 ```
 
 ## Key System

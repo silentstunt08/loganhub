@@ -101,6 +101,19 @@
       ],
       "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/survival-game/loader.lua",
       "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/survival-game/payload.enc.lua"
+    },
+    "heaven-incremental": {
+      "title": "Heaven Incremental",
+      "status": "Online",
+      "keyFree": true,
+      "placeIds": [
+        90511332275365
+      ],
+      "gameIds": [
+        10772623146
+      ],
+      "loaderUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/heaven-incremental/loader.lua",
+      "payloadUrl": "https://raw.githubusercontent.com/silentstunt08/loganhub/main/games/heaven-incremental/payload.enc.lua"
     }
   }
 }
